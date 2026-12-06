@@ -466,8 +466,8 @@
           <span class="q-watts">1.500 W</span>
         </button>
         <button type="button" class="quick-btn" data-index="5">
-          <span class="emoji">💧</span>
-          <span class="q-name">Termo agua</span>
+          <span class="emoji">🍟</span>
+          <span class="q-name">Freidora aire</span>
           <span class="q-watts">1.500 W</span>
         </button>
         <button type="button" class="quick-btn" data-index="6">
@@ -489,7 +489,7 @@
           <option value="1200" data-type="cooling">❄️ Aire acondicionado (1.200 W)</option>
           <option value="2000" data-type="general">♨️ Horno eléctrico (2.000 W)</option>
           <option value="1500" data-type="general">🧺 Lavadora (1.500 W)</option>
-          <option value="1500" data-type="water">💧 Termo eléctrico de agua (1.500 W)</option>
+          <option value="1500" data-type="airfryer">🍟 Freidora de aire / Air Fryer (1.500 W)</option>
           <option value="150" data-type="general">🧊 Frigorífico / Nevera (150 W)</option>
           <option value="100" data-type="general">📺 Televisor Smart TV (100 W)</option>
           <option value="2200" data-type="general">🌀 Secadora de ropa (2.200 W)</option>
@@ -643,12 +643,12 @@
         recDesc.textContent = 'Combinar el aire acondicionado con un ventilador de techo silencioso permite subir 3 grados el termostato y recortar drásticamente los kWh.';
         recLink.textContent = '🛒 Ver ventiladores de bajo consumo en Amazon →';
         recLink.href = 'https://www.amazon.es/s?k=ventilador+techo+bajo+consumo+dc+silencioso&tag=' + AMAZON_TAG;
-      } else if (type === 'water') {
-        recIcon.textContent = '💧';
-        recTitle.textContent = 'Evita que el termo caliente agua cuando no estás';
-        recDesc.textContent = 'Un enchufe programador WiFi de alta potencia enciende el termo solo en las horas valle baratas y puede ahorrarte más de 15 € al mes.';
-        recLink.textContent = '🛒 Ver enchufes programadores 16A en Amazon →';
-        recLink.href = 'https://www.amazon.es/s?k=enchufe+inteligente+wifi+16a+medidor+consumo&tag=' + AMAZON_TAG;
+      } else if (type === 'airfryer') {
+        recIcon.textContent = '🍟';
+        recTitle.textContent = 'Cocina hasta un 60 % más barato que con el horno';
+        recDesc.textContent = 'La freidora de aire calienta al instante sin precalentar. Si buscas renovar la tuya o añadir moldes reutilizables para aprovechar el calor, mira estas opciones.';
+        recLink.textContent = '🛒 Ver freidoras de aire y accesorios en Amazon →';
+        recLink.href = 'https://www.amazon.es/s?k=freidora+de+aire+bajo+consumo+accesorios&tag=' + AMAZON_TAG;
       } else if (monthlyCost >= 15) {
         recIcon.textContent = '🔌';
         recTitle.textContent = 'Controla y corta el consumo fantasma de este aparato';
