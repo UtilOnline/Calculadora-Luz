@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calculadora de Consumo Eléctrico en Euros | ¿Cuánto gasta cada aparato?</title>
-  <meta name="description" content="Calcula al instante cuánto gastan en euros tus electrodomésticos, calefactores o aire acondicionado al día, al mes y al año con IVA e impuestos incluidos.">
+  <meta name="description" content="Calcula al instante cuánto gastan en euros tus electrodomésticos, radiadores o aire acondicionado al día, al mes y al año con IVA e impuestos incluidos.">
   <style>
     :root {
       --primary: #0f766e;
@@ -27,16 +27,37 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: linear-gradient(180deg, #e2e8f0 0%, #f8fafc 300px);
+      background-color: #f4f7f9;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(20, 184, 166, 0.14) 0%, rgba(245, 158, 11, 0.05) 35%, transparent 70%),
+        radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px;
       color: var(--text);
       line-height: 1.5;
       padding: 16px;
       min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Rayo eléctrico sutil decorativo de fondo */
+    .bg-bolt {
+      position: fixed;
+      top: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 540px;
+      height: 540px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
     }
 
     .container {
       max-width: 680px;
       margin: 0 auto;
+      position: relative;
+      z-index: 1;
     }
 
     header {
@@ -45,20 +66,24 @@
     }
 
     .badge-top {
-      display: inline-block;
-      background: #ccfbf1;
-      color: #115e59;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #99f6e4;
+      color: #0f766e;
       font-size: 0.78rem;
       font-weight: 700;
-      padding: 4px 12px;
+      padding: 5px 14px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.08);
     }
 
     h1 {
-      font-size: 1.85rem;
+      font-size: 1.9rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       margin-bottom: 8px;
@@ -73,7 +98,8 @@
     }
 
     .card {
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 24px;
@@ -82,7 +108,7 @@
     }
 
     .section-label {
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.03em;
@@ -117,6 +143,7 @@
     .preset-btn:hover {
       border-color: var(--primary-light);
       background: var(--primary-soft);
+      transform: translateY(-1px);
     }
 
     .preset-btn.active {
@@ -126,13 +153,13 @@
     }
 
     .preset-icon {
-      font-size: 1.4rem;
+      font-size: 1.45rem;
       display: block;
       margin-bottom: 2px;
     }
 
     .preset-name {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--text);
       display: block;
@@ -183,6 +210,7 @@
       grid-template-columns: 1fr 1fr;
       gap: 14px;
       margin-bottom: 18px;
+      align-items: start;
     }
 
     @media (max-width: 480px) {
@@ -212,6 +240,29 @@
       border-color: var(--primary);
     }
 
+    .custom-price-wrap {
+      display: none;
+      margin-top: 8px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .custom-price-wrap input {
+      border-color: var(--primary-light);
+      background: var(--primary-soft);
+    }
+
+    .custom-hint {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .tax-toggle {
       display: flex;
       align-items: center;
@@ -234,12 +285,14 @@
 
     /* Panel de resultados en vivo */
     .results-panel {
-      background: #0f172a;
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
       color: #ffffff;
       border-radius: 20px;
       padding: 24px;
       margin-bottom: 20px;
       box-shadow: 0 15px 30px -10px rgba(15, 23, 42, 0.25);
+      position: relative;
+      overflow: hidden;
     }
 
     .results-top {
@@ -252,9 +305,10 @@
     }
 
     .results-top span {
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       color: #94a3b8;
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: 0.03em;
     }
 
     .impact-badge {
@@ -400,6 +454,18 @@
 </head>
 <body>
 
+  <!-- Rayo sutil de fondo -->
+  <svg class="bg-bolt" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="boltGrad" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.16"/>
+        <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.10"/>
+        <stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z" fill="url(#boltGrad)"/>
+  </svg>
+
   <div class="container">
     <header>
       <span class="badge-top">⚡ Actualizado 2026 • Con impuestos reales</span>
@@ -410,229 +476,29 @@
     <main class="card">
       <span class="section-label">1. Toca un aparato para cargar su potencia típica:</span>
       <div class="presets-grid" id="presets">
-        <button type="button" class="preset-btn active" onclick="selectPreset(this, 2000, 'heater')">
+        <button type="button" class="preset-btn active" onclick="selectPreset(this, 1500, 'heater')">
           <span class="preset-icon">🔥</span>
-          <span class="preset-name">Calefactor</span>
-          <span class="preset-watts">2.000 W</span>
-        </button>
-        <button type="button" class="preset-btn" onclick="selectPreset(this, 1500, 'heater')">
-          <span class="preset-icon">♨️</span>
-          <span class="preset-name">Radiador aceite</span>
+          <span class="preset-name">Radiador</span>
           <span class="preset-watts">1.500 W</span>
+        </button>
+        <button type="button" class="preset-btn" onclick="selectPreset(this, 2000, 'plug')">
+          <span class="preset-icon">♨️</span>
+          <span class="preset-name">Horno</span>
+          <span class="preset-watts">2.000 W</span>
         </button>
         <button type="button" class="preset-btn" onclick="selectPreset(this, 2500, 'plug')">
           <span class="preset-icon">🧺</span>
           <span class="preset-name">Secadora</span>
           <span class="preset-watts">2.500 W</span>
         </button>
+        <button type="button" class="preset-btn" onclick="selectPreset(this, 2000, 'plug')">
+          <span class="preset-icon">👕</span>
+          <span class="preset-name">Lavadora</span>
+          <span class="preset-watts">2.000 W</span>
+        </button>
         <button type="button" class="preset-btn" onclick="selectPreset(this, 1700, 'plug')">
           <span class="preset-icon">🍟</span>
           <span class="preset-name">Freidora aire</span>
           <span class="preset-watts">1.700 W</span>
         </button>
-        <button type="button" class="preset-btn" onclick="selectPreset(this, 1500, 'plug')">
-          <span class="preset-icon">🚿</span>
-          <span class="preset-name">Termo eléctrico</span>
-          <span class="preset-watts">1.500 W</span>
-        </button>
-        <button type="button" class="preset-btn" onclick="selectPreset(this, 1200, 'heater')">
-          <span class="preset-icon">❄️</span>
-          <span class="preset-name">Aire acond.</span>
-          <span class="preset-watts">1.200 W</span>
-        </button>
-        <button type="button" class="preset-btn" onclick="selectPreset(this, 450, 'plug')">
-          <span class="preset-icon">🖥️</span>
-          <span class="preset-name">PC Gaming</span>
-          <span class="preset-watts">450 W</span>
-        </button>
-        <button type="button" class="preset-btn" onclick="selectPreset(this, 120, 'plug')">
-          <span class="preset-icon">📺</span>
-          <span class="preset-name">TV 65" LED</span>
-          <span class="preset-watts">120 W</span>
-        </button>
-      </div>
-
-      <div class="inline-inputs">
-        <div class="input-box">
-          <label for="watts">Potencia exacta (Vatios / W):</label>
-          <input type="number" id="watts" value="2000" min="1" max="20000" oninput="clearActivePreset(); calculate();">
-        </div>
-        <div class="input-box">
-          <label for="price">Precio de tu tarifa (€/kWh):</label>
-          <select id="price" onchange="calculate()">
-            <option value="0.09">Tarifa Valle / Nocturna (0,09 €/kWh)</option>
-            <option value="0.14" selected>Tarifa Fija Media (0,14 €/kWh)</option>
-            <option value="0.21">Tarifa Punta / Cara (0,21 €/kWh)</option>
-            <option value="0.26">Hora Punta Pico (0,26 €/kWh)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="control-row">
-        <div class="control-header">
-          <label for="hours">Horas encendido al día:</label>
-          <span class="value-pill" id="hours-label">3 horas / día</span>
-        </div>
-        <input type="range" id="hours" min="0.5" max="24" step="0.5" value="3" oninput="calculate()">
-      </div>
-
-      <div class="control-row" style="border-bottom:none; padding-bottom:0;">
-        <div class="control-header">
-          <label for="days">Días a la semana que lo usas:</label>
-          <span class="value-pill" id="days-label">7 días / semana</span>
-        </div>
-        <input type="range" id="days" min="1" max="7" step="1" value="7" oninput="calculate()">
-      </div>
-
-      <label class="tax-toggle">
-        <input type="checkbox" id="includeTaxes" checked onchange="calculate()">
-        <span>Incluir impuestos reales de factura (+5,11 % Imp. Eléctrico y 21 % IVA)</span>
-      </label>
-    </main>
-
-    <!-- RESULTADOS EN TIEMPO REAL -->
-    <section class="results-panel">
-      <div class="results-top">
-        <span>COSTE ESTIMADO EN TU FACTURA</span>
-        <span id="impact-badge" class="impact-badge impact-high">🔴 Vampiro energético</span>
-      </div>
-
-      <div class="cost-grid">
-        <div class="cost-card">
-          <span class="cost-period">Cada día de uso</span>
-          <div class="cost-amount" id="cost-day">1,07 €</div>
-          <span class="cost-kwh" id="kwh-day">6,0 kWh</span>
-        </div>
-        <div class="cost-card featured">
-          <span class="cost-period">Al mes (30 días)</span>
-          <div class="cost-amount" id="cost-month">32,50 €</div>
-          <span class="cost-kwh" id="kwh-month">182 kWh</span>
-        </div>
-        <div class="cost-card">
-          <span class="cost-period">Al año</span>
-          <div class="cost-amount" id="cost-year">390,00 €</div>
-          <span class="cost-kwh" id="kwh-year">2.190 kWh</span>
-        </div>
-      </div>
-
-      <div class="comparison-line" id="comparison-text">
-        💡 Este aparato consume al mes lo mismo que <strong>2 suscripciones de plataformas de streaming</strong>.
-      </div>
-    </section>
-
-    <!-- RECOMENDACIÓN MONETIZABLE (AFILIADOS) -->
-    <div class="affiliate-card" id="affiliate-card">
-      <div class="affiliate-info">
-        <h3 id="aff-title">🔥 ¿Calefactor disparando la factura?</h3>
-        <p id="aff-desc">Los emisores cerámicos con termostato programable cortan el gasto hasta un 40 % al mantener el calor sin estar encendidos todo el rato.</p>
-      </div>
-      <!-- AQUÍ PONDREMOS TU ENLACE CON TU ID DE AMAZON -->
-      <a id="aff-link" href="https://www.amazon.es/s?k=emisor+termico+bajo+consumo+programable" target="_blank" rel="nofollow noopener" class="btn-amazon">
-        Ver opciones en Amazon →
-      </a>
-    </div>
-
-    <section class="card faq-card">
-      <h2>¿Por qué mi factura es más alta que el precio del kWh?</h2>
-      <p>Muchas calculadoras multiplican los kilovatios por el precio de la tarifa y olvidan los impuestos. En España, sobre el consumo eléctrico se aplica primero el <strong>Impuesto Especial sobre la Electricidad (5,11 %)</strong> y sobre el total se suma el <strong>21 % de IVA</strong>, lo que encarece el coste real del kilovatio alrededor de un <strong>27 %</strong>.</p>
-      <p>Además, aparatos con termostato (como neveras, termos o radiadores de aceite) no consumen su potencia máxima de forma continua una vez alcanzan la temperatura marcada.</p>
-    </section>
-
-    <footer>
-      <!-- AQUÍ PONDREMOS TU ENLACE DE KO-FI -->
-      <a href="#" id="kofi-link" class="kofi-btn">☕ ¿Te ha servido para pillar un gasto oculto? Invítame a un café</a>
-      <p>Cálculo orientativo basado en potencia nominal. Consulta la etiqueta trasera de tu aparato para ver sus vatios exactos.</p>
-    </footer>
-  </div>
-
-  <script>
-    let currentCategory = 'heater';
-
-    function selectPreset(btn, watts, category) {
-      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('watts').value = watts;
-      currentCategory = category;
-      calculate();
-    }
-
-    function clearActivePreset() {
-      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-      currentCategory = 'plug';
-    }
-
-    function formatEuro(num) {
-      return num.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-    }
-
-    function calculate() {
-      const watts = Math.max(0, parseFloat(document.getElementById('watts').value) || 0);
-      const price = parseFloat(document.getElementById('price').value);
-      const hours = parseFloat(document.getElementById('hours').value);
-      const days = parseInt(document.getElementById('days').value);
-      const includeTaxes = document.getElementById('includeTaxes').checked;
-
-      // Actualizar etiquetas de los sliders
-      document.getElementById('hours-label').textContent = hours === 1 ? '1 hora / día' : `${hours.toString().replace('.', ',')} horas / día`;
-      document.getElementById('days-label').textContent = days === 1 ? '1 día / semana' : `${days} días / semana`;
-
-      // Cálculo de kWh
-      const kwhDay = (watts / 1000) * hours;
-      const kwhMonth = kwhDay * (days * 4.345);
-      const kwhYear = kwhDay * (days * 52.14);
-
-      // Multiplicador de impuestos en España (5.1127% Imp. Eléctrico + 21% IVA)
-      const taxMultiplier = includeTaxes ? (1.051127 * 1.21) : 1;
-
-      const costDay = kwhDay * price * taxMultiplier;
-      const costMonth = kwhMonth * price * taxMultiplier;
-      const costYear = kwhYear * price * taxMultiplier;
-
-      document.getElementById('cost-day').textContent = formatEuro(costDay);
-      document.getElementById('kwh-day').textContent = `${kwhDay.toFixed(1).replace('.', ',')} kWh`;
-
-      document.getElementById('cost-month').textContent = formatEuro(costMonth);
-      document.getElementById('kwh-month').textContent = `${Math.round(kwhMonth)} kWh`;
-
-      document.getElementById('cost-year').textContent = formatEuro(costYear);
-      document.getElementById('kwh-year').textContent = `${Math.round(kwhYear)} kWh`;
-
-      // Semáforo de impacto mensual
-      const badge = document.getElementById('impact-badge');
-      if (costMonth < 10) {
-        badge.className = 'impact-badge impact-low';
-        badge.textContent = '🟢 Consumo ligero';
-      } else if (costMonth < 30) {
-        badge.className = 'impact-badge impact-med';
-        badge.textContent = '🟡 Consumo moderado';
-      } else {
-        badge.className = 'impact-badge impact-high';
-        badge.textContent = '🔴 Vampiro energético';
-      }
-
-      // Comparativa cotidiana
-      const coffees = Math.max(1, Math.round(costMonth / 1.6));
-      document.getElementById('comparison-text').innerHTML =
-        `💡 Este aparato te cuesta al mes el equivalente a <strong>${coffees} cafés de bar</strong> (${formatEuro(costMonth)}).`;
-
-      // Adaptar recomendación de Amazon según el tipo de aparato
-      const affTitle = document.getElementById('aff-title');
-      const affDesc = document.getElementById('aff-desc');
-      const affLink = document.getElementById('aff-link');
-
-      if (currentCategory === 'heater' && costMonth >= 20) {
-        affTitle.textContent = '🔥 ¿La calefacción está disparando tu factura?';
-        affDesc.textContent = 'Los emisores térmicos cerámicos con termostato programable mantienen el calor gastando hasta un 40 % menos que un calefactor directo.';
-        affLink.href = 'https://www.amazon.es/s?k=emisor+termico+bajo+consumo+programable';
-      } else {
-        affTitle.textContent = '🔌 Mide el consumo real desde el móvil';
-        affDesc.textContent = 'Con un enchufe inteligente medidor (unos 12 €) puedes ver exactamente cuánto gasta este aparato y programarlo para que se apague solo en horas caras.';
-        affLink.href = 'https://www.amazon.es/s?k=enchufe+inteligente+medidor+consumo';
-      }
-    }
-
-    // Ejecutar cálculo inicial al abrir
-    calculate();
-  </script>
-</body>
-</html>
+        <button type="button" class="preset-btn" onclick="
