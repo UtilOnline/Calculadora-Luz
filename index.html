@@ -40,7 +40,6 @@
       overflow-x: hidden;
     }
 
-    /* Rayo eléctrico sutil decorativo de fondo */
     .bg-bolt {
       position: fixed;
       top: -30px;
@@ -117,7 +116,6 @@
       display: block;
     }
 
-    /* Botones rápidos de electrodomésticos */
     .presets-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -170,7 +168,6 @@
       color: var(--muted);
     }
 
-    /* Controles y sliders */
     .control-row {
       margin-bottom: 20px;
       padding-bottom: 16px;
@@ -283,7 +280,6 @@
       cursor: pointer;
     }
 
-    /* Panel de resultados en vivo */
     .results-panel {
       background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
       color: #ffffff;
@@ -375,7 +371,6 @@
       text-align: center;
     }
 
-    /* Caja de afiliados */
     .affiliate-card {
       background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
       border: 1.5px solid #fcd34d;
@@ -454,7 +449,6 @@
 </head>
 <body>
 
-  <!-- Rayo sutil de fondo -->
   <svg class="bg-bolt" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
       <linearGradient id="boltGrad" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
@@ -501,4 +495,220 @@
           <span class="preset-name">Freidora aire</span>
           <span class="preset-watts">1.700 W</span>
         </button>
-        <button type="button" class="preset-btn" onclick="
+        <button type="button" class="preset-btn" onclick="selectPreset(this, 1200, 'heater')">
+          <span class="preset-icon">❄️</span>
+          <span class="preset-name">Aire acond.</span>
+          <span class="preset-watts">1.200 W</span>
+        </button>
+        <button type="button" class="preset-btn" onclick="selectPreset(this, 350, 'plug')">
+          <span class="preset-icon">💻</span>
+          <span class="preset-name">Ordenador</span>
+          <span class="preset-watts">350 W</span>
+        </button>
+        <button type="button" class="preset-btn" onclick="selectPreset(this, 120, 'plug')">
+          <span class="preset-icon">📺</span>
+          <span class="preset-name">Televisión</span>
+          <span class="preset-watts">120 W</span>
+        </button>
+      </div>
+
+      <div class="inline-inputs">
+        <div class="input-box">
+          <label for="watts">Potencia exacta (Vatios / W):</label>
+          <input type="number" id="watts" value="1500" min="1" max="20000" oninput="clearActivePreset(); calculate();">
+        </div>
+        <div class="input-box">
+          <label for="price">Precio de tu tarifa (€/kWh):</label>
+          <select id="price" onchange="handlePriceChange()">
+            <option value="0.09">Tarifa Valle / Nocturna (0,09 €/kWh)</option>
+            <option value="0.14" selected>Tarifa Fija Media (0,14 €/kWh)</option>
+            <option value="0.21">Tarifa Punta / Cara (0,21 €/kWh)</option>
+            <option value="0.26">Hora Punta Pico (0,26 €/kWh)</option>
+            <option value="custom">✏️ Escribir mi tarifa exacta (€/kWh)</option>
+          </select>
+          <div class="custom-price-wrap" id="custom-price-wrap">
+            <input type="number" id="custom-price" step="0.0001" min="0" max="5" placeholder="Ej: 0,125" oninput="calculate()">
+            <span class="custom-hint">Introduce el precio por kWh de tu factura (en euros)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <label for="hours">Horas encendido al día:</label>
+          <span class="value-pill" id="hours-label">3 horas / día</span>
+        </div>
+        <input type="range" id="hours" min="0.5" max="24" step="0.5" value="3" oninput="calculate()">
+      </div>
+
+      <div class="control-row" style="border-bottom:none; padding-bottom:0;">
+        <div class="control-header">
+          <label for="days">Días a la semana que lo usas:</label>
+          <span class="value-pill" id="days-label">7 días / semana</span>
+        </div>
+        <input type="range" id="days" min="1" max="7" step="1" value="7" oninput="calculate()">
+      </div>
+
+      <label class="tax-toggle">
+        <input type="checkbox" id="includeTaxes" checked onchange="calculate()">
+        <span>Incluir impuestos reales de factura (+5,11 % Imp. Eléctrico y 21 % IVA)</span>
+      </label>
+    </main>
+
+    <section class="results-panel">
+      <div class="results-top">
+        <span>COSTE ESTIMADO EN TU FACTURA</span>
+        <span id="impact-badge" class="impact-badge impact-med">🟡 Consumo moderado</span>
+      </div>
+
+      <div class="cost-grid">
+        <div class="cost-card">
+          <span class="cost-period">Cada día de uso</span>
+          <div class="cost-amount" id="cost-day">0,80 €</div>
+          <span class="cost-kwh" id="kwh-day">4,5 kWh</span>
+        </div>
+        <div class="cost-card featured">
+          <span class="cost-period">Al mes (30 días)</span>
+          <div class="cost-amount" id="cost-month">24,38 €</div>
+          <span class="cost-kwh" id="kwh-month">137 kWh</span>
+        </div>
+        <div class="cost-card">
+          <span class="cost-period">Al año</span>
+          <div class="cost-amount" id="cost-year">292,50 €</div>
+          <span class="cost-kwh" id="kwh-year">1.642 kWh</span>
+        </div>
+      </div>
+
+      <div class="comparison-line" id="comparison-text">
+        💡 Este aparato te cuesta al mes el equivalente a <strong>15 cafés de bar</strong>.
+      </div>
+    </section>
+
+    <div class="affiliate-card" id="affiliate-card">
+      <div class="affiliate-info">
+        <h3 id="aff-title">🔥 ¿El radiador está disparando tu factura?</h3>
+        <p id="aff-desc">Los emisores térmicos cerámicos con termostato programable mantienen el calor gastando hasta un 40 % menos que un radiador tradicional.</p>
+      </div>
+      <a id="aff-link" href="https://www.amazon.es/s?k=emisor+termico+bajo+consumo+programable" target="_blank" rel="nofollow noopener" class="btn-amazon">
+        Ver opciones en Amazon →
+      </a>
+    </div>
+
+    <section class="card faq-card">
+      <h2>¿Por qué mi factura es más alta que el precio del kWh?</h2>
+      <p>Muchas calculadoras multiplican los kilovatios por el precio de la tarifa y olvidan los impuestos. En España, sobre el consumo eléctrico se aplica primero el <strong>Impuesto Especial sobre la Electricidad (5,11 %)</strong> y sobre el total se suma el <strong>21 % de IVA</strong>, lo que encarece el coste real del kilovatio alrededor de un <strong>27 %</strong>.</p>
+      <p>Además, aparatos con termostato (como neveras, hornos o radiadores modernos) no consumen su potencia máxima de forma continua una vez alcanzan la temperatura marcada.</p>
+    </section>
+
+    <footer>
+      <a href="#" id="kofi-link" class="kofi-btn">☕ ¿Te ha servido para pillar un gasto oculto? Invítame a un café</a>
+      <p>Cálculo orientativo basado en potencia nominal. Consulta la etiqueta trasera de tu aparato para ver sus vatios exactos.</p>
+    </footer>
+  </div>
+
+  <script>
+    let currentCategory = 'heater';
+
+    function selectPreset(btn, watts, category) {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('watts').value = watts;
+      currentCategory = category;
+      calculate();
+    }
+
+    function clearActivePreset() {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      currentCategory = 'plug';
+    }
+
+    function handlePriceChange() {
+      const priceSelect = document.getElementById('price');
+      const customWrap = document.getElementById('custom-price-wrap');
+      const customInput = document.getElementById('custom-price');
+
+      if (priceSelect.value === 'custom') {
+        customWrap.style.display = 'block';
+        if (!customInput.value) {
+          customInput.value = '0.12';
+        }
+        customInput.focus();
+        customInput.select();
+      } else {
+        customWrap.style.display = 'none';
+      }
+      calculate();
+    }
+
+    function formatEuro(num) {
+      return num.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function calculate() {
+      const watts = Math.max(0, parseFloat(document.getElementById('watts').value) || 0);
+      const priceSelectVal = document.getElementById('price').value;
+      const price = priceSelectVal === 'custom'
+        ? Math.max(0, parseFloat(document.getElementById('custom-price').value) || 0)
+        : parseFloat(priceSelectVal);
+
+      const hours = parseFloat(document.getElementById('hours').value);
+      const days = parseInt(document.getElementById('days').value);
+      const includeTaxes = document.getElementById('includeTaxes').checked;
+
+      document.getElementById('hours-label').textContent = hours === 1 ? '1 hora / día' : `${hours.toString().replace('.', ',')} horas / día`;
+      document.getElementById('days-label').textContent = days === 1 ? '1 día / semana' : `${days} días / semana`;
+
+      const kwhDay = (watts / 1000) * hours;
+      const kwhMonth = kwhDay * (days * 4.345);
+      const kwhYear = kwhDay * (days * 52.14);
+
+      const taxMultiplier = includeTaxes ? (1.051127 * 1.21) : 1;
+
+      const costDay = kwhDay * price * taxMultiplier;
+      const costMonth = kwhMonth * price * taxMultiplier;
+      const costYear = kwhYear * price * taxMultiplier;
+
+      document.getElementById('cost-day').textContent = formatEuro(costDay);
+      document.getElementById('kwh-day').textContent = `${kwhDay.toFixed(1).replace('.', ',')} kWh`;
+
+      document.getElementById('cost-month').textContent = formatEuro(costMonth);
+      document.getElementById('kwh-month').textContent = `${Math.round(kwhMonth)} kWh`;
+
+      document.getElementById('cost-year').textContent = formatEuro(costYear);
+      document.getElementById('kwh-year').textContent = `${Math.round(kwhYear)} kWh`;
+
+      const badge = document.getElementById('impact-badge');
+      if (costMonth < 10) {
+        badge.className = 'impact-badge impact-low';
+        badge.textContent = '🟢 Consumo ligero';
+      } else if (costMonth < 30) {
+        badge.className = 'impact-badge impact-med';
+        badge.textContent = '🟡 Consumo moderado';
+      } else {
+        badge.className = 'impact-badge impact-high';
+        badge.textContent = '🔴 Vampiro energético';
+      }
+
+      const coffees = Math.max(1, Math.round(costMonth / 1.6));
+      document.getElementById('comparison-text').innerHTML =
+        `💡 Este aparato te cuesta al mes el equivalente a <strong>${coffees} cafés de bar</strong> (${formatEuro(costMonth)}).`;
+
+      const affTitle = document.getElementById('aff-title');
+      const affDesc = document.getElementById('aff-desc');
+      const affLink = document.getElementById('aff-link');
+
+      if (currentCategory === 'heater' && costMonth >= 20) {
+        affTitle.textContent = '🔥 ¿El radiador está disparando tu factura?';
+        affDesc.textContent = 'Los emisores térmicos cerámicos con termostato programable mantienen el calor gastando hasta un 40 % menos que un radiador tradicional.';
+        affLink.href = 'https://www.amazon.es/s?k=emisor+termico+bajo+consumo+programable';
+      } else {
+        affTitle.textContent = '🔌 Mide el consumo real desde el móvil';
+        affDesc.textContent = 'Con un enchufe inteligente medidor (unos 12 €) puedes ver exactamente cuánto gasta este aparato y programarlo para que se apague solo en horas caras.';
+        affLink.href = 'https://www.amazon.es/s?k=enchufe+inteligente+medidor+consumo';
+      }
+    }
+
+    calculate();
+  </script>
+</body>
+</html>
